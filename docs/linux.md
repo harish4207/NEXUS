@@ -61,3 +61,55 @@ Learned on Day 1 in WSL Ubuntu 24.04.
 - ↑ arrow = bring back commands I used recently
 - Ctrl+C = stop or cancel the running command (NOT copy)
 - Ctrl+Shift+C / Ctrl+Shift+V = copy / paste in the terminal
+## Part 2: permissions, grep, pipes
+
+### Permissions
+| Command | What it does (my words) | Example |
+|---|---|---|
+| `ls -l` | shows details of a file, including its permissions | `ls -l hello.sh` → -rw-r--r-- |
+| `chmod +x` | adds execute (x) permission, so the file can run as a program | `chmod +x hello.sh` |
+| `./file` | runs a file from the current folder | `./hello.sh` |
+| `chmod 755` | owner: read+write+run (7); group and others: read+run (5) | `chmod 755 hello.sh` → -rwxr-xr-x |
+| `chmod 644` | owner: read+write (6); group and others: read only (4) | `chmod 644 hello.sh` → -rw-r--r-- |
+
+Reading `-rwxr-xr-x`: 1st character = file (-) or folder (d), then 3 groups: owner | group | others.
+Numbers: r = 4, w = 2, x = 1 → 7 = rwx, 6 = rw-, 5 = r-x, 4 = r--.
+755 is typical for scripts, 644 for normal files.
+
+### Searching and counting
+| Command | What it does (my words) | Example |
+|---|---|---|
+| `grep` | finds lines containing some text inside a file | `grep ERROR app.log` |
+| `grep -n` | same, plus the line number of each match | `grep -n ERROR app.log` → 51:ERROR… |
+| `grep -i` | ignores upper/lower case (error = ERROR) | `grep -i error app.log` |
+| `grep -c` | counts how many lines match | `grep -c INFO app.log` → 50 |
+| `grep -v` | shows the lines that do NOT match | `grep -v INFO app.log` |
+| `wc -l` | counts the lines in a file | `wc -l app.log` → 52 |
+| `head -5` | shows the first 5 lines | `head -5 app.log` |
+| `tail -3` | shows the last 3 lines | `tail -3 app.log` |
+
+### Redirects and pipes
+| Symbol | What it does (my words) | Example |
+|---|---|---|
+| no symbol | output goes to the screen | `echo "hi"` → prints on screen |
+| `>` | sends output into a file, replacing what's there | `echo "hi" > a.txt` |
+| `>>` | sends output into a file, adding at the end | `echo "hi" >> a.txt` |
+| `\|` (pipe) | passes one command's output into the next command | `grep INFO app.log \| wc -l` → 50 |
+
+### My pipeline: top 10 words in the README
+cat readme.md | tr -d '[:punct:]' | tr -s ' ' '\n' | tr 'A-Z' 'a-z' | sort | uniq -c | sort -nr | head -10
+
+1. `cat readme.md` → prints the file's text
+2. `tr -d '[:punct:]'` → deletes punctuation (commas, dots…)
+3. `tr -s ' ' '\n'` → turns spaces into new lines, giving one word per line
+4. `tr 'A-Z' 'a-z'` → makes everything lowercase (The = the)
+5. `sort` → puts identical words next to each other
+6. `uniq -c` → merges identical neighbours and counts them
+7. `sort -nr` → sorts by that count, biggest first
+8. `head -10` → keeps the top 10
+
+### Lessons
+1. `./hello.sh` said "Permission denied" because the file had no x (execute) permission. `chmod +x` fixed it.
+2. Without `>` or `>>`, echo prints to the screen, not to a file.
+3. My prompt got glued to the last word because readme.md has no newline at the end.
+4. Pipe `|` ≠ root `/`. `grep -n` = line numbers, `grep -c` = count.
