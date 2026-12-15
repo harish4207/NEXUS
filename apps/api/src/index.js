@@ -1,11 +1,12 @@
 // 1. Load settings from the .env file (like PORT)
 require('dotenv').config();
-const mongoose = require('mongoose');
 
-// 2. Import Express and create the app
 const express = require('express');
-const app = express();
+const mongoose = require('mongoose');
+const cors = require('cors');
 
+const app = express();                                  // 1. create the app
+app.use(cors({ origin: 'http://localhost:5173' })); 
 // 3. A route: when someone sends GET /health, run this function
 app.get('/health', (req, res) => {
   const dbUp = mongoose.connection.readyState === 1; // 1 = connected
